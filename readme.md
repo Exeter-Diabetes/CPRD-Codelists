@@ -196,14 +196,20 @@ Note that CPRD also provide patient ethnicity (at a fee) based on their own ethn
 
 &nbsp;
 
-## ONS death data from CPRD (2024 update)
-* Linked ONS death data provided by CPRD in the November 2024 linkage update contained ICD9 codes rather than ICD10 for most deaths <2001 - we have not used death data prior to 2001 in our studies
-* It also contained duplicate entries for a small number of patids
-  * To deal with this, we selected the date of death (reg_date_of_death) which was closest to cprd_ddate in the primary care Patient table (where available). Where cprd_ddate was not available, the earliest date of death was selected. Rows corresponding to death dates which weren't selected were discarded - i.e. data associated with these dates such as causes of death were not used
-  * Some patients still had duplicate rows with the same date of death: we retained all unique underlying and secondary causes of death for each patient, and all unique values for the three place of death variables (pod_cod, pod_nhs_establishment, pod_establishment type). We have not used the other variables in the table.
-  * The script used to process the data is [here](https://github.com/Exeter-Diabetes/CPRD-analysis-package/blob/master/data-raw/death_data_processing.R).
-* ICD10 codes were changed to those with decimal points (no decimal points in original raw data) to match the HES data and our ICD10 codelists.
-
+## ONS death data from CPRD
+* Linked ONS death data provided by CPRD since 2024 has contained ICD9 codes rather than ICD10 for most deaths <2001 - we have not used death data prior to 2001 in our studies. ICD9 and ICD10 causes are kept in separate columns
+* Patients with no date of death (reg_date_of_death) were removed
+* The data also contained duplicate entries for a small number of patids
+  * To deal with this, we selected the date of death (reg_date_of_death) which was closest to cprd_ddate in the primary care Patient table (where available; if two dates were equally close, the earlier was used). Where cprd_ddate was not available, the earliest date of death was selected. Rows corresponding to death dates which weren't selected were discarded - i.e. data associated with these dates such as causes of death were not used
+  * Some patients still had duplicate rows with the same date of death: we retained all unique underlying and secondary causes of death for each patient, and all unique values for the three place of death variables (pod_cod [pod_code in the 2026 release], pod_nhs_establishment [renamed nhs_indicator], pod_establishment_type). We have not used the other variables in the table
+* pod_cod values other than H (home) and E (elsewhere) were changed to C (communal establishment), as we could not obtain a lookup for the individual codes
+* ICD10 codes were formatted with decimal points (there were none in the 2024 raw data) to match the HES data and our ICD10 codelists
+* The script used to process the data is [here](https://github.com/Exeter-Diabetes/CPRD-analysis-package/blob/master/data-raw/death_data_processing.R). This is the version for the March 2026 release.
+* Lookups used for the place of death variables:
+  * pod_cod: H (home) and E (elsewhere) are from an [ONS freedom of information document](https://www.ons.gov.uk/file?uri=/aboutus/transparencyandgovernance/freedomofinformationfoi/howdeathregistrationsarerecordedandstoredbyons/deathssrsdapincindentifiable2019.pdf) (variable CESTRSS). All other values were changed to C (communal establishment), as we could not obtain a lookup for the individual codes
+  * pod_establishment_type: from the [UCL CeLSIUS website](https://www.ucl.ac.uk/infostudies/silva-php-resources/researchProjects/celsius/standalone//varDetail.php?tabid=DETH&varid=ESTTYPDE&backurl=unknown) (variable ESTTYPED), with the duplicate entries for code 18 combined
+    * The 2026 release also contains the value 0, which isn't in this lookup. All records with this value had a place of death of home (H) or elsewhere (E), so we have interpreted it as 'home/elsewhere' (i.e. not a communal establishment) and added it to our lookup
+  * pod_nhs_establishment (nhs_indicator): from the CPRD SGSS documentation v1.2
 &nbsp;
 
 ## ICD10 and OPCS4 codelists
